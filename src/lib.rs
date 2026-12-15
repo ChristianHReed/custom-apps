@@ -13,11 +13,7 @@ fn round_quarter_hour(value: f64) -> f64 {
 }
 
 pub fn calculate(hours: &[f64], target_hours: f64) -> Calculation {
-    let active_hours: Vec<f64> = hours
-        .iter()
-        .copied()
-        .filter(|value| *value >= 0.0)
-        .collect();
+    let active_hours: Vec<f64> = hours.iter().copied().filter(|value| *value > 0.0).collect();
     let day_count = active_hours.len();
     let total = active_hours.iter().sum();
     let difference = round_quarter_hour(target_hours - total);
@@ -33,7 +29,7 @@ pub fn calculate(hours: &[f64], target_hours: f64) -> Calculation {
     let adjustments = hours
         .iter()
         .map(|value| {
-            if *value < 0.0 {
+            if *value <= 0.0 {
                 0.0
             } else {
                 round_quarter_hour(*suggested_iter.next().unwrap_or(&0.0) - *value)
@@ -55,28 +51,28 @@ mod tests {
 
     #[test]
     fn balanced_week() {
-        let result = calculate(&[8.0, 8.0, 8.0, 8.0, 8.0], 40.0);
+        let result = calculate(&[8.0, 8.0, 8.0, 8.0, 8.0, 0.0, 0.0], 40.0);
         assert_eq!(result.total, 40.0);
         assert_eq!(result.difference, 0.0);
         assert_eq!(result.suggested_hours, vec![8.0; 5]);
-        assert_eq!(result.adjustments, vec![0.0; 5]);
+        assert_eq!(result.adjustments, vec![0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
     }
 
     #[test]
     fn underfilled_week() {
-        let result = calculate(&[8.0, 8.0, 8.0, 7.0, 7.0], 40.0);
+        let result = calculate(&[0.0, 8.0, 8.0, 8.0, 7.0, 7.0, 0.0], 40.0);
         assert_eq!(result.total, 38.0);
         assert_eq!(result.difference, 2.0);
         assert_eq!(result.suggested_hours, vec![8.0; 5]);
-        assert_eq!(result.adjustments, vec![0.0, 0.0, 0.0, 1.0, 1.0]);
+        assert_eq!(result.adjustments, vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0]);
     }
 
     #[test]
     fn disabled_days() {
-        let result = calculate(&[8.0, -1.0, 8.0, -1.0, 8.0], 40.0);
-        assert_eq!(result.total, 24.0);
-        assert_eq!(result.difference, 16.0);
-        assert_eq!(result.suggested_hours, vec![13.25, 13.25, 13.25]);
-        assert_eq!(result.adjustments, vec![5.25, 0.0, 5.25, 0.0, 5.25]);
+        let result = calculate(&[-1.0, 8.0, -1.0, 8.0, -1.0, 8.0, 8.0], 40.0);
+        assert_eq!(result.total, 32.0);
+        assert_eq!(result.difference, 8.0);
+        assert_eq!(result.suggested_hours, vec![10.0, 10.0, 10.0, 10.0]);
+        assert_eq!(result.adjustments, vec![0.0, 2.0, 0.0, 2.0, 0.0, 2.0, 2.0]);
     }
 }

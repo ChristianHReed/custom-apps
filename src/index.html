@@ -42,7 +42,7 @@
     }
     .days {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(7, 1fr);
       gap: 10px;
     }
     label.day {
@@ -113,6 +113,10 @@
     </div>
 
     <div class="days" id="days">
+      <label class="day" for="sunday">Sunday
+        <input id="sunday" type="number" value="0" min="0" max="24" step="0.25">
+        <small></small>
+      </label>
       <label class="day" for="monday">Monday
         <input id="monday" type="number" value="8" min="0" max="24" step="0.25">
         <small></small>
@@ -133,6 +137,10 @@
         <input id="friday" type="number" value="8" min="0" max="24" step="0.25">
         <small></small>
       </label>
+      <label class="day" for="saturday">Saturday
+        <input id="saturday" type="number" value="0" min="0" max="24" step="0.25">
+        <small></small>
+      </label>
     </div>
 
     <div class="summary" aria-live="polite">
@@ -144,7 +152,7 @@
   </main>
 
   <script>
-    const ids = ["monday", "tuesday", "wednesday", "thursday", "friday"];
+    const ids = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
     const targetInput = document.querySelector("#target");
 
     function formatHours(value) {
@@ -159,7 +167,7 @@
       });
       if (!Number.isFinite(target) || target < 1) return;
 
-      const activeIndexes = hours.map((value, index) => value >= 0 ? index : -1).filter(index => index >= 0);
+      const activeIndexes = hours.map((value, index) => value > 0 ? index : -1).filter(index => index >= 0);
       const activeHours = activeIndexes.map(index => hours[index]);
       const totalRaw = activeHours.reduce((sum, value) => sum + value, 0);
       const total = Math.round(totalRaw * 4) / 4;
@@ -173,7 +181,7 @@
 
       ids.forEach((id, index) => {
         const small = document.querySelector(`#${id}`).nextElementSibling;
-        if (hours[index] < 0) {
+        if (hours[index] <= 0) {
           small.textContent = "Off";
           return;
         }

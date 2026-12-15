@@ -14,6 +14,6 @@ cargo run
 
 Open `http://127.0.0.1:3000`.
 
-Enter Monday through Friday's hours and the calculator will show the
+Enter Sunday through Saturday's hours and the calculator will show the
 current weekly total, hours remaining or over, and equalized hour
-suggestions for each workday.
+suggestions for each active workday. Use 0 for a day off.

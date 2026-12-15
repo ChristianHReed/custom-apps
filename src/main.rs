@@ -48,7 +48,7 @@ async fn calculate_hours(
     if !(1.0..=168.0).contains(&request.target) {
         return Err(StatusCode::BAD_REQUEST);
     }
-    if request.hours.len() != 5
+    if request.hours.len() != 7
         || request
             .hours
             .iter()
